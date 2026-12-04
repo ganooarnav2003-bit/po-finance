@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title: 'Tally Import - ' + type }) %>
+
+<div class="page-header"><h2>Tally Import: <%= type %></h2></div>
+
+<% if (error) { %>
+  <div class="alert alert-error">Could not fetch from Tally: <%= error %></div>
+<% } else { %>
+  <div class="card">
+    <p class="muted">Found <%= items.length %> <%= type.toLowerCase() %> in Tally. Use these exact names when setting a vendor's Tally Ledger Name or a line item's Tally Stock Item field, so sync matches correctly.</p>
+    <table>
+      <thead><tr><th><%= type %> Name</th></tr></thead>
+      <tbody>
+        <% items.forEach(i => { %><tr><td><%= i %></td></tr><% }) %>
+        <% if (items.length === 0) { %><tr><td class="muted">No items found</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<a href="/tally/settings" class="btn btn-secondary">Back to Tally Settings</a>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,12 @@
+<script>
+(function(){
+  try {
+    var pref = localStorage.getItem('pobill_theme') || 'auto';
+    var applied = pref === 'auto'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : pref;
+    document.documentElement.setAttribute('data-theme', applied);
+    document.documentElement.setAttribute('data-theme-pref', pref);
+  } catch (e) {}
+})();
+</script>

@@ -1,0 +1,100 @@
+<%- include('../partials/head', { title: 'New Purchase Order' }) %>
+
+<div class="page-header"><h2>New Purchase Order</h2></div>
+
+<div class="card">
+  <form method="POST" action="/pos" id="po-form">
+    <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="form-group">
+        <label>Vendor *</label>
+        <select name="vendor_id" required>
+          <option value="">Select vendor</option>
+          <% vendors.forEach(v => { %>
+            <option value="<%= v.id %>"><%= v.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Order Date *</label>
+        <input type="date" name="order_date" required>
+      </div>
+      <div class="form-group">
+        <label>Delivery Date</label>
+        <input type="date" name="delivery_date">
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" name="department" placeholder="e.g. Operations">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tag / Category</label>
+      <input type="text" name="tag" placeholder="e.g. Raw Materials">
+    </div>
+
+    <h3>Line Items</h3>
+    <datalist id="gst-rates">
+      <% gstRates.forEach(r => { %><option value="<%= r %>"></option><% }) %>
+    </datalist>
+    <table class="line-items-table" id="items-table">
+      <thead>
+        <tr>
+          <th>Item Name</th><th>HSN/SAC</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit Price</th>
+          <th>Tax Type</th><th>Rate %</th><th>Tally Stock Item</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" name="item_name" required></td>
+          <td><input type="text" name="hsn_sac_code" placeholder="e.g. 7308" style="width:80px;"></td>
+          <td><input type="text" name="description"></td>
+          <td><input type="number" step="0.01" name="quantity" value="1" required style="width:70px;"></td>
+          <td><input type="text" name="unit" value="Nos" style="width:60px;"></td>
+          <td><input type="number" step="0.01" name="unit_price" value="0" required style="width:90px;"></td>
+          <td>
+            <select name="tax_type" style="width:90px;">
+              <option value="GST">GST</option>
+              <option value="VAT">VAT</option>
+              <option value="Exempt">Exempt</option>
+            </select>
+          </td>
+          <td><input type="number" step="0.01" name="tax_percent" value="18" list="gst-rates" style="width:70px;"></td>
+          <td><input type="text" name="tally_stock_item_name" placeholder="(same as item name if blank)"></td>
+          <td><button type="button" class="btn btn-sm btn-danger remove-row">×</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="button" class="btn btn-sm btn-secondary" id="add-row">+ Add Line Item</button>
+    <p class="muted">GST splits automatically into CGST+SGST (same state as your business) or IGST (different state), based on the vendor's state and your <a href="/settings">Business Settings</a>. Choose VAT for items outside GST (e.g. petroleum) and Exempt for zero-rated/exempt supplies.</p>
+
+    <div class="form-group" style="margin-top: 20px;">
+      <label>Notes</label>
+      <textarea name="notes" rows="2"></textarea>
+    </div>
+
+    <button type="submit" class="btn">Create PO</button>
+    <a href="/pos" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<script>
+document.getElementById('add-row').addEventListener('click', () => {
+  const tbody = document.querySelector('#items-table tbody');
+  const row = tbody.rows[0].cloneNode(true);
+  row.querySelectorAll('input').forEach(input => {
+    if (input.name === 'quantity' || input.name === 'tax_percent') input.value = input.name === 'quantity' ? 1 : 0;
+    else if (input.name === 'unit_price') input.value = 0;
+    else if (input.name === 'unit') input.value = 'Nos';
+    else input.value = '';
+  });
+  tbody.appendChild(row);
+});
+document.getElementById('items-table').addEventListener('click', (e) => {
+  if (e.target.classList.contains('remove-row')) {
+    const tbody = document.querySelector('#items-table tbody');
+    if (tbody.rows.length > 1) e.target.closest('tr').remove();
+  }
+});
+</script>
+
+<%- include('../partials/foot') %>

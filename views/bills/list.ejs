@@ -1,0 +1,59 @@
+<%- include('../partials/head', { title: 'Bills' }) %>
+
+<div class="page-header">
+  <h2>Bills</h2>
+  <div>
+    <a href="/bills/import" class="btn btn-secondary">Import from Excel</a>
+    <a href="/bills/new" class="btn">+ New Bill</a>
+  </div>
+</div>
+
+<form class="filters" method="GET">
+  <input type="text" name="q" placeholder="Search bill # or vendor" value="<%= filters.q || '' %>">
+  <select name="vendor_id">
+    <option value="">All Vendors</option>
+    <% vendors.forEach(v => { %>
+      <option value="<%= v.id %>" <%= filters.vendor_id == v.id ? 'selected' : '' %>><%= v.name %></option>
+    <% }) %>
+  </select>
+  <select name="payment_status">
+    <option value="">All Statuses</option>
+    <% ['Unpaid','Partially Paid','Paid'].forEach(s => { %>
+      <option value="<%= s %>" <%= filters.payment_status === s ? 'selected' : '' %>><%= s %></option>
+    <% }) %>
+  </select>
+  <input type="date" name="from" value="<%= filters.from || '' %>">
+  <input type="date" name="to" value="<%= filters.to || '' %>">
+  <button type="submit" class="btn btn-sm">Filter</button>
+  <a href="/bills" class="btn btn-sm btn-secondary">Clear</a>
+</form>
+
+<table>
+  <thead><tr><th>Bill #</th><th>Vendor</th><th>PO</th><th>Date</th><th>Amount</th><th>TDS</th><th>Net Payable</th><th>Status</th><th>Due</th><th title="Scanned copies attached">Scan</th></tr></thead>
+  <tbody>
+    <% bills.forEach(b => { %>
+      <% const scanCount = b.attachment_count + (b.file_path && b.attachment_count === 0 ? 1 : 0); %>
+      <tr>
+        <td><a href="/bills/<%= b.id %>"><%= b.bill_number || '(untitled)' %></a></td>
+        <td><%= b.vendor_name %></td>
+        <td><% if (b.po_number) { %><a href="/pos/<%= b.po_id %>"><%= b.po_number %></a><% } else { %>-<% } %></td>
+        <td><%= b.bill_date || '-' %></td>
+        <td>₹<%= b.amount.toLocaleString('en-IN') %></td>
+        <td><%= b.tds_amount ? '₹' + b.tds_amount.toLocaleString('en-IN') : '-' %></td>
+        <td>₹<%= (b.net_payable || b.amount).toLocaleString('en-IN') %></td>
+        <td><span class="badge badge-<%= b.payment_status.replace(' ','-') %>"><%= b.payment_status %></span></td>
+        <td><%= b.due_date || '-' %></td>
+        <td>
+          <% if (scanCount > 0) { %>
+            <a href="/bills/<%= b.id %>" class="badge badge-Paid" title="<%= scanCount %> file(s) attached">📎 <%= scanCount %></a>
+          <% } else { %>
+            <span class="muted">-</span>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (bills.length === 0) { %><tr><td colspan="10" class="muted">No bills yet</td></tr><% } %>
+  </tbody>
+</table>
+
+<%- include('../partials/foot') %>

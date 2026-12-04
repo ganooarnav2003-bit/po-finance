@@ -1,0 +1,46 @@
+<%- include('partials/head', { title: 'Email Settings' }) %>
+
+<div class="page-header"><h2>Email Settings</h2></div>
+
+<% if (typeof saved !== 'undefined' && saved) { %><div class="alert alert-success">Settings saved.</div><% } %>
+<% if (result) { %><div class="alert <%= result.ok ? 'alert-success' : 'alert-error' %>"><%= result.message %></div><% } %>
+
+<div class="card tally-box">
+  <p>These SMTP settings are used to email vendors a <strong>consent request</strong> (and any future notification emails). For Gmail, use an <a href="https://support.google.com/accounts/answer/185833" target="_blank">App Password</a>, host <code>smtp.gmail.com</code>, port <code>587</code>. For most other providers, check their SMTP documentation.</p>
+  <p><strong>App Base URL</strong> is the address vendors will use to open the consent link in their browser — e.g. your machine's LAN IP (<code>http://192.168.1.50:3000</code>) or a public domain if you've deployed this app somewhere reachable. <code>localhost</code> only works if the vendor opens the link on the same computer.</p>
+</div>
+
+<div class="card" style="max-width:600px;">
+  <form method="POST" action="/email-settings">
+    <div class="grid2">
+      <div class="form-group"><label>SMTP Host</label><input name="smtp_host" value="<%= settings.smtp_host || '' %>" placeholder="smtp.gmail.com"></div>
+      <div class="form-group"><label>SMTP Port</label><input type="number" name="smtp_port" value="<%= settings.smtp_port || 587 %>"></div>
+    </div>
+    <div class="form-group">
+      <label><input type="checkbox" name="smtp_secure" value="1" <%= settings.smtp_secure ? 'checked' : '' %> style="width:auto; margin-right:6px;">Use SSL (check this for port 465, leave unchecked for 587/STARTTLS)</label>
+    </div>
+    <div class="form-group"><label>SMTP Username</label><input name="smtp_user" value="<%= settings.smtp_user || '' %>"></div>
+    <div class="form-group"><label>SMTP Password</label><input type="password" name="smtp_pass" placeholder="<%= settings.smtp_pass ? '(unchanged - leave blank to keep)' : '' %>"></div>
+    <div class="grid2">
+      <div class="form-group"><label>From Name</label><input name="from_name" value="<%= settings.from_name || '' %>" placeholder="Your Company Name"></div>
+      <div class="form-group"><label>From Email</label><input name="from_email" value="<%= settings.from_email || '' %>" placeholder="accounts@yourcompany.com"></div>
+    </div>
+    <div class="form-group"><label>App Base URL</label><input name="app_base_url" value="<%= settings.app_base_url || '' %>" placeholder="http://192.168.1.50:3000"></div>
+    <div class="form-group">
+      <label>Consent Request Text</label>
+      <textarea name="consent_purpose_text" rows="6"><%= settings.consent_purpose_text || '' %></textarea>
+      <div class="muted">Shown to vendors on the consent page and in the email. Edit this to match your actual data practices - it's not legal advice, review it with your own counsel.</div>
+    </div>
+    <button type="submit" class="btn">Save Settings</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:600px;">
+  <h3>Send a Test Email</h3>
+  <form method="POST" action="/email-settings/test" style="display:flex; gap:10px; align-items:flex-end;">
+    <div class="form-group" style="margin:0; flex:1;"><label>Send test to</label><input type="email" name="test_to" required placeholder="you@example.com"></div>
+    <button type="submit" class="btn btn-secondary">Send Test</button>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

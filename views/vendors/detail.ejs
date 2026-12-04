@@ -1,0 +1,84 @@
+<%- include('../partials/head', { title: vendor.name }) %>
+
+<div class="page-header">
+  <h2><%= vendor.name %></h2>
+  <a href="/vendors/<%= vendor.id %>/edit" class="btn btn-secondary">Edit Vendor</a>
+</div>
+
+<div class="card">
+  <p><strong>Contact:</strong> <%= vendor.contact_person || '-' %> &nbsp; <strong>Phone:</strong> <%= vendor.phone || '-' %> &nbsp; <strong>Email:</strong> <%= vendor.email || '-' %></p>
+  <p><strong>State:</strong> <%= vendor.state || '-' %> &nbsp; <strong>GSTIN:</strong> <%= vendor.gstin || '-' %> &nbsp; <strong>GST Type:</strong> <%= vendor.gst_registration_type || '-' %></p>
+  <p><strong>Payment Terms:</strong> <%= vendor.payment_terms || '-' %> &nbsp; <strong>Tally Ledger:</strong> <%= vendor.tally_ledger_name || vendor.name %></p>
+  <p><strong>Default TDS:</strong> <%= vendor.default_tds_section ? `${vendor.default_tds_section} @ ${vendor.default_tds_rate}%` : 'Not set' %></p>
+</div>
+
+<% if (consentMessage) { %><div class="alert alert-success"><%= consentMessage %></div><% } %>
+<% if (consentError) { %><div class="alert alert-error"><%= consentError %></div><% } %>
+
+<div class="card tally-box">
+  <h3>Data Processing Consent
+    <% const cs = vendor.consent_status || 'Not Requested'; %>
+    <span class="badge <%= cs==='Consented' ? 'badge-Approved' : cs==='Declined' ? 'badge-Rejected' : cs==='Sent' ? 'badge-Pending' : 'badge-Draft' %>"><%= cs %></span>
+  </h3>
+  <% if (cs === 'Consented') { %>
+    <p>This vendor consented to data processing on <%= vendor.consent_responded_at %>.</p>
+  <% } else if (cs === 'Declined') { %>
+    <p>This vendor declined the consent request on <%= vendor.consent_responded_at %>. Review whether you can continue processing their data for this purpose.</p>
+  <% } else if (cs === 'Sent') { %>
+    <p>A consent request has been emailed to <%= vendor.email %> and is awaiting a response.</p>
+  <% } else { %>
+    <p>No consent request has been sent yet. This emails the vendor a link to accept or decline, based on the text set in <a href="/email-settings">Email Settings</a>.</p>
+  <% } %>
+  <form method="POST" action="/vendors/<%= vendor.id %>/send-consent">
+    <button type="submit" class="btn btn-success"><%= cs === 'Not Requested' ? 'Send Consent Request' : 'Resend Consent Request' %></button>
+  </form>
+  <% if (consentRequests.length) { %>
+    <table style="margin-top:14px;">
+      <thead><tr><th>Sent</th><th>Status</th><th>Responded</th></tr></thead>
+      <tbody>
+        <% consentRequests.forEach(c => { %>
+          <tr><td class="muted"><%= c.sent_at %></td><td><span class="badge <%= c.status==='Consented' ? 'badge-Approved' : c.status==='Declined' ? 'badge-Rejected' : 'badge-Pending' %>"><%= c.status %></span></td><td class="muted"><%= c.responded_at || '-' %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card">
+  <h3>Purchase Orders (<%= pos.length %>)</h3>
+  <table>
+    <thead><tr><th>PO Number</th><th>Date</th><th>Status</th><th>Total</th><th>Tally</th></tr></thead>
+    <tbody>
+      <% pos.forEach(po => { %>
+        <tr>
+          <td><a href="/pos/<%= po.id %>"><%= po.po_number %></a></td>
+          <td><%= po.order_date %></td>
+          <td><span class="badge badge-<%= po.status.replace(' ','-') %>"><%= po.status %></span></td>
+          <td>₹<%= po.grand_total.toLocaleString('en-IN') %></td>
+          <td><%= po.tally_synced ? '✅ Synced' : '—' %></td>
+        </tr>
+      <% }) %>
+      <% if (pos.length === 0) { %><tr><td colspan="5" class="muted">No POs yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Bills (<%= bills.length %>)</h3>
+  <table>
+    <thead><tr><th>Bill #</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>
+      <% bills.forEach(b => { %>
+        <tr>
+          <td><a href="/bills/<%= b.id %>"><%= b.bill_number || '(untitled)' %></a></td>
+          <td><%= b.bill_date || '-' %></td>
+          <td>₹<%= b.amount.toLocaleString('en-IN') %></td>
+          <td><span class="badge badge-<%= b.payment_status.replace(' ','-') %>"><%= b.payment_status %></span></td>
+        </tr>
+      <% }) %>
+      <% if (bills.length === 0) { %><tr><td colspan="4" class="muted">No bills yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/foot') %>

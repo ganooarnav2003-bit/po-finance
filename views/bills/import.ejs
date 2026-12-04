@@ -1,0 +1,40 @@
+<%- include('../partials/head', { title: 'Import Bills from Excel' }) %>
+
+<div class="page-header"><h2>Import Bills from Excel</h2></div>
+
+<div class="card tally-box">
+  <h3>How it works</h3>
+  <p>Download the template and add one row per bill. Vendor Name must match an existing <a href="/vendors">Vendor</a> (case-insensitive). PO Number is optional — leave it blank for a bill that isn't linked to a PO.</p>
+  <a href="/bills/template.xlsx" class="btn btn-secondary">Download Template (.xlsx)</a>
+</div>
+
+<% if (result && result.error) { %>
+  <div class="alert alert-error"><%= result.error %></div>
+<% } %>
+
+<% if (result && !result.error) { %>
+  <% if (result.created.length) { %>
+    <div class="alert alert-success">Created <%= result.created.length %> bill(s): <%= result.created.join(', ') %></div>
+  <% } %>
+  <% if (result.errors.length) { %>
+    <div class="card">
+      <h3>Skipped / Errors</h3>
+      <ul>
+        <% result.errors.forEach(e => { %><li class="muted"><%= e %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+<% } %>
+
+<div class="card" style="max-width:500px;">
+  <form method="POST" action="/bills/import" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Upload filled-in Excel file (.xlsx)</label>
+      <input type="file" name="file" accept=".xlsx,.xls" required>
+    </div>
+    <button type="submit" class="btn">Import Bills</button>
+    <a href="/bills" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<%- include('../partials/foot') %>

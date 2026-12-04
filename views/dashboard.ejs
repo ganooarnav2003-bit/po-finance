@@ -1,0 +1,63 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+
+<div class="page-header"><h2>Dashboard</h2></div>
+
+<div class="grid">
+  <div class="stat-card"><div class="label">Total POs</div><div class="value"><%= totalPOs %></div></div>
+  <div class="stat-card"><div class="label">Pending Approvals</div><div class="value"><%= pendingApprovals %></div></div>
+  <div class="stat-card"><div class="label">Total PO Spend</div><div class="value">₹<%= totalSpend.toLocaleString('en-IN') %></div></div>
+  <div class="stat-card"><div class="label">Unpaid Bills</div><div class="value">₹<%= unpaidBills.toLocaleString('en-IN') %></div></div>
+  <div class="stat-card"><div class="label">Overdue Bills</div><div class="value"><%= overdueBills %></div></div>
+  <div class="stat-card"><div class="label">GST on POs (CGST+SGST+IGST)</div><div class="value">₹<%= gstOnPOs.toLocaleString('en-IN') %></div></div>
+  <div class="stat-card"><div class="label">VAT on POs</div><div class="value">₹<%= vatOnPOs.toLocaleString('en-IN') %></div></div>
+  <div class="stat-card"><div class="label">TDS Deducted (Bills)</div><div class="value">₹<%= tdsDeducted.toLocaleString('en-IN') %></div></div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="card">
+    <h3>Top Vendors by Spend</h3>
+    <table>
+      <thead><tr><th>Vendor</th><th>Total</th></tr></thead>
+      <tbody>
+        <% topVendors.forEach(v => { %>
+          <tr><td><%= v.name %></td><td>₹<%= (v.total || 0).toLocaleString('en-IN') %></td></tr>
+        <% }) %>
+        <% if (topVendors.length === 0) { %><tr><td colspan="2" class="muted">No data yet</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>PO Status Breakdown</h3>
+    <table>
+      <thead><tr><th>Status</th><th>Count</th></tr></thead>
+      <tbody>
+        <% statusBreakdown.forEach(s => { %>
+          <tr><td><span class="badge badge-<%= s.status.replace(' ','-') %>"><%= s.status %></span></td><td><%= s.count %></td></tr>
+        <% }) %>
+        <% if (statusBreakdown.length === 0) { %><tr><td colspan="2" class="muted">No data yet</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recent Activity (Audit Trail)</h3>
+  <table>
+    <thead><tr><th>When</th><th>Entity</th><th>Action</th><th>Details</th><th>By</th></tr></thead>
+    <tbody>
+      <% recentActivity.forEach(a => { %>
+        <tr>
+          <td class="muted"><%= a.created_at %></td>
+          <td><%= a.entity_type %> #<%= a.entity_id %></td>
+          <td><%= a.action %></td>
+          <td><%= a.details %></td>
+          <td><%= a.actor %></td>
+        </tr>
+      <% }) %>
+      <% if (recentActivity.length === 0) { %><tr><td colspan="5" class="muted">No activity yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/foot') %>

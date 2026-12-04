@@ -1,0 +1,106 @@
+<%- include('../partials/head', { title: bill.bill_number || 'Bill' }) %>
+
+<div class="page-header">
+  <h2><%= bill.bill_number || '(untitled bill)' %> <span class="badge badge-<%= bill.payment_status.replace(' ','-') %>"><%= bill.payment_status %></span></h2>
+</div>
+
+<div class="card">
+  <p><strong>Vendor:</strong> <%= bill.vendor_name %></p>
+  <p><strong>PO:</strong> <% if (bill.po_number) { %><a href="/pos/<%= bill.po_id %>"><%= bill.po_number %></a><% } else { %>Not linked<% } %></p>
+  <p><strong>Bill Date:</strong> <%= bill.bill_date || '-' %> &nbsp; <strong>Due Date:</strong> <%= bill.due_date || '-' %></p>
+  <p><strong>Amount:</strong> ₹<%= bill.amount.toLocaleString('en-IN') %> &nbsp; <strong>Paid:</strong> ₹<%= bill.amount_paid.toLocaleString('en-IN') %></p>
+  <p><strong>Category:</strong> <%= bill.category || '-' %> &nbsp; <strong>Department:</strong> <%= bill.department || '-' %></p>
+</div>
+
+<div class="card">
+  <h3>Tax Breakup</h3>
+  <p>
+    Taxable Amount: ₹<%= bill.taxable_amount.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    CGST: ₹<%= bill.cgst_amount.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    SGST: ₹<%= bill.sgst_amount.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    IGST: ₹<%= bill.igst_amount.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    VAT: ₹<%= bill.vat_amount.toLocaleString('en-IN') %>
+  </p>
+</div>
+
+<div class="card tally-box">
+  <h3>TDS</h3>
+  <% if (bill.tds_section) { %>
+    <p><strong>Section:</strong> <%= bill.tds_section %> &nbsp; <strong>Rate:</strong> <%= bill.tds_rate %>% &nbsp; <strong>TDS Deducted:</strong> ₹<%= bill.tds_amount.toLocaleString('en-IN') %></p>
+    <p><strong>Net Payable to Vendor:</strong> ₹<%= bill.net_payable.toLocaleString('en-IN') %></p>
+  <% } else { %>
+    <p class="muted">No TDS applied on this bill.</p>
+  <% } %>
+  <p><strong>Notes:</strong> <%= bill.notes || '-' %></p>
+</div>
+
+<%
+  function fmtSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  const hasLegacyOnly = bill.file_path && !attachments.some(a => a.file_path === bill.file_path);
+%>
+<div class="card">
+  <h3>Scanned Bill / Invoice Copies</h3>
+  <% if (attachments.length === 0 && !hasLegacyOnly) { %>
+    <p class="muted">No scanned copies uploaded yet.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
+      <tbody>
+        <% if (hasLegacyOnly) { %>
+          <tr>
+            <td><a href="<%= bill.file_path %>" target="_blank">Original upload</a></td>
+            <td class="muted">-</td>
+            <td class="muted">At bill creation</td>
+            <td></td>
+          </tr>
+        <% } %>
+        <% attachments.forEach(a => { %>
+          <tr>
+            <td><a href="<%= a.file_path %>" target="_blank"><%= a.original_name || a.file_path.split('/').pop() %></a></td>
+            <td class="muted"><%= fmtSize(a.file_size) %></td>
+            <td class="muted"><%= a.uploaded_at %></td>
+            <td>
+              <form method="POST" action="/bills/<%= bill.id %>/attachments/<%= a.id %>/delete" onsubmit="return confirm('Remove this scanned copy?');" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+  <form method="POST" action="/bills/<%= bill.id %>/attachments" enctype="multipart/form-data" style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <input type="file" name="files" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple>
+    <button type="submit" class="btn btn-sm">Add Scanned Copy</button>
+  </form>
+  <p class="muted" style="margin-top:6px;">PDF or image, up to 15MB each. You can add more than one file (e.g. multiple pages).</p>
+</div>
+
+<div class="card">
+  <h3>Update Payment Status</h3>
+  <form method="POST" action="/bills/<%= bill.id %>/payment" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+    <div class="form-group" style="margin:0;">
+      <label>Status</label>
+      <select name="payment_status">
+        <% ['Unpaid','Partially Paid','Paid'].forEach(s => { %>
+          <option value="<%= s %>" <%= bill.payment_status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Amount Paid</label>
+      <input type="number" step="0.01" name="amount_paid" value="<%= bill.amount_paid %>">
+    </div>
+    <button type="submit" class="btn">Update</button>
+  </form>
+</div>
+
+<form method="POST" action="/bills/<%= bill.id %>/delete" onsubmit="return confirm('Delete this bill?');">
+  <button type="submit" class="btn btn-danger btn-sm">Delete Bill</button>
+</form>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,120 @@
+<%- include('../partials/head', { title: po.po_number }) %>
+
+<div class="page-header">
+  <h2><%= po.po_number %> <span class="badge badge-<%= po.status.replace(' ','-') %>"><%= po.status %></span></h2>
+  <div>
+    <a href="/pos/<%= po.id %>/pdf" class="btn btn-secondary">Download PO (PDF)</a>
+    <a href="/bills/new?po_id=<%= po.id %>" class="btn btn-secondary">Attach Bill</a>
+  </div>
+</div>
+
+<% if (tallyMessage) { %><div class="alert alert-success"><%= tallyMessage %></div><% } %>
+<% if (tallyError) { %><div class="alert alert-error">Tally sync failed: <%= tallyError %></div><% } %>
+
+<div class="card">
+  <p><strong>Vendor:</strong> <a href="/vendors/<%= po.vendor_id %>"><%= po.vendor_name %></a></p>
+  <p><strong>Order Date:</strong> <%= po.order_date %> &nbsp; <strong>Delivery Date:</strong> <%= po.delivery_date || '-' %></p>
+  <p><strong>Department:</strong> <%= po.department || '-' %> &nbsp; <strong>Tag:</strong> <%= po.tag || '-' %></p>
+  <p><strong>Notes:</strong> <%= po.notes || '-' %></p>
+</div>
+
+<div class="card">
+  <h3>Line Items <span class="badge <%= po.is_interstate ? 'badge-Rejected' : 'badge-Approved' %>"><%= po.is_interstate ? 'Inter-state (IGST)' : 'Intra-state (CGST+SGST)' %></span></h3>
+  <table>
+    <thead><tr><th>Item</th><th>HSN/SAC</th><th>Qty</th><th>Unit Price</th><th>Tax</th><th>CGST</th><th>SGST</th><th>IGST</th><th>VAT</th><th>Line Total</th></tr></thead>
+    <tbody>
+      <% items.forEach(it => { %>
+        <tr>
+          <td><%= it.item_name %></td>
+          <td><%= it.hsn_sac_code || '-' %></td>
+          <td><%= it.quantity %> <%= it.unit %></td>
+          <td>₹<%= it.unit_price.toLocaleString('en-IN') %></td>
+          <td><%= it.tax_type %><%= it.tax_type !== 'Exempt' ? ' @ ' + it.tax_percent + '%' : '' %></td>
+          <td>₹<%= it.cgst_amount.toLocaleString('en-IN') %></td>
+          <td>₹<%= it.sgst_amount.toLocaleString('en-IN') %></td>
+          <td>₹<%= it.igst_amount.toLocaleString('en-IN') %></td>
+          <td>₹<%= it.vat_amount.toLocaleString('en-IN') %></td>
+          <td>₹<%= it.line_total.toLocaleString('en-IN') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p style="text-align: right; margin-top: 10px;">
+    Taxable Value: ₹<%= po.taxable_total.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    CGST: ₹<%= po.cgst_total.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    SGST: ₹<%= po.sgst_total.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    IGST: ₹<%= po.igst_total.toLocaleString('en-IN') %> &nbsp;|&nbsp;
+    VAT: ₹<%= po.vat_total.toLocaleString('en-IN') %><br>
+    <strong>Grand Total: ₹<%= po.grand_total.toLocaleString('en-IN') %></strong>
+  </p>
+</div>
+
+<div class="card">
+  <h3>Workflow</h3>
+  <form method="POST" action="/pos/<%= po.id %>/status" style="display:flex; gap:10px; flex-wrap: wrap; align-items: flex-end;">
+    <div class="form-group" style="margin:0;">
+      <label>Approver Name</label>
+      <input type="text" name="approver_name" placeholder="Your name">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Comment</label>
+      <input type="text" name="comment" placeholder="Optional comment">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>New Status</label>
+      <select name="status">
+        <% ['Draft','Pending','Approved','Rejected','Ordered','Received','Closed'].forEach(s => { %>
+          <option value="<%= s %>" <%= po.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button type="submit" class="btn">Update Status</button>
+  </form>
+
+  <table style="margin-top:16px;">
+    <thead><tr><th>When</th><th>Action</th><th>By</th><th>Comment</th></tr></thead>
+    <tbody>
+      <% approvals.forEach(a => { %>
+        <tr><td class="muted"><%= a.acted_at %></td><td><%= a.action %></td><td><%= a.approver_name %></td><td><%= a.comment %></td></tr>
+      <% }) %>
+      <% if (approvals.length === 0) { %><tr><td colspan="4" class="muted">No approval history yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card tally-box">
+  <h3>Tally Prime Sync</h3>
+  <% if (po.tally_synced) { %>
+    <p>✅ This PO has been pushed to Tally as a Purchase Order voucher.</p>
+  <% } else { %>
+    <p>This PO has not been sent to Tally yet. Pushing it will create a <strong>Purchase Order voucher</strong> in Tally Prime against the vendor's ledger (<%= po.tally_ledger_name || po.vendor_name %>), using the line items above as inventory entries.</p>
+  <% } %>
+  <p class="muted">Requires Tally Prime to be open on this network with the XML server enabled. <a href="/tally/settings">Configure connection</a>.</p>
+  <form method="POST" action="/pos/<%= po.id %>/sync-tally">
+    <button type="submit" class="btn btn-success"><%= po.tally_synced ? 'Re-sync to Tally' : 'Push to Tally' %></button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Linked Bills</h3>
+  <table>
+    <thead><tr><th>Bill #</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>
+      <% bills.forEach(b => { %>
+        <tr>
+          <td><a href="/bills/<%= b.id %>"><%= b.bill_number || '(untitled)' %></a></td>
+          <td><%= b.bill_date || '-' %></td>
+          <td>₹<%= b.amount.toLocaleString('en-IN') %></td>
+          <td><span class="badge badge-<%= b.payment_status.replace(' ','-') %>"><%= b.payment_status %></span></td>
+        </tr>
+      <% }) %>
+      <% if (bills.length === 0) { %><tr><td colspan="4" class="muted">No bills linked yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<form method="POST" action="/pos/<%= po.id %>/delete" onsubmit="return confirm('Delete this PO?');">
+  <button type="submit" class="btn btn-danger btn-sm">Delete PO</button>
+</form>
+
+<%- include('../partials/foot') %>

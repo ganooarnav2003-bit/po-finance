@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: 'Tally Integration' }) %>
+
+<div class="page-header"><h2>Tally Prime Integration</h2></div>
+
+<div class="card tally-box">
+  <h3>How this works</h3>
+  <p>This app talks to Tally Prime's built-in XML/HTTP server over your local network. In Tally, enable it via:
+  <strong>F1 (Help) → Settings → Connectivity → Client/Server configuration → TCP/IP Server</strong>, and note the port (default <code>9000</code>). Tally must be open with the relevant company loaded for sync to work.</p>
+</div>
+
+<% if (result) { %>
+  <div class="alert <%= result.ok ? 'alert-success' : 'alert-error' %>"><%= result.message %></div>
+<% } %>
+
+<div class="card" style="max-width: 500px;">
+  <h3>Connection Settings</h3>
+  <form method="POST" action="/tally/settings">
+    <div class="form-group">
+      <label>Tally Host</label>
+      <input type="text" name="host" value="<%= settings.host %>" placeholder="localhost">
+      <div class="muted">Use "localhost" if this app runs on the same machine as Tally, or the Tally machine's LAN IP otherwise.</div>
+    </div>
+    <div class="form-group">
+      <label>Tally Port</label>
+      <input type="number" name="port" value="<%= settings.port %>">
+    </div>
+    <div class="form-group">
+      <label>Company Name (as in Tally)</label>
+      <input type="text" name="company_name" value="<%= settings.company_name || '' %>" placeholder="Exact company name loaded in Tally">
+    </div>
+    <button type="submit" class="btn">Save Settings</button>
+  </form>
+</div>
+
+<div class="card" style="max-width: 500px;">
+  <h3>Test &amp; Import</h3>
+  <form method="POST" action="/tally/test-connection" style="margin-bottom: 10px;">
+    <button type="submit" class="btn btn-secondary">Test Connection</button>
+  </form>
+  <form method="POST" action="/tally/import-ledgers" style="display:inline-block; margin-right: 10px;">
+    <button type="submit" class="btn btn-secondary">Import Vendor Ledgers</button>
+  </form>
+  <form method="POST" action="/tally/import-stock-items" style="display:inline-block;">
+    <button type="submit" class="btn btn-secondary">Import Stock Items</button>
+  </form>
+</div>
+
+<%- include('../partials/foot') %>

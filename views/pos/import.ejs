@@ -1,0 +1,40 @@
+<%- include('../partials/head', { title: 'Import POs from Excel' }) %>
+
+<div class="page-header"><h2>Import Purchase Orders from Excel</h2></div>
+
+<div class="card tally-box">
+  <h3>How it works</h3>
+  <p>Download the template, fill in one row per line item. Rows that share the same <strong>PO Group</strong>, <strong>Vendor Name</strong> and <strong>Order Date</strong> are combined into one PO with multiple line items — leave PO Group blank for a single-item PO. The vendor name must already exist in your <a href="/vendors">Vendors</a> list (matched case-insensitively).</p>
+  <a href="/pos/template.xlsx" class="btn btn-secondary">Download Template (.xlsx)</a>
+</div>
+
+<% if (result && result.error) { %>
+  <div class="alert alert-error"><%= result.error %></div>
+<% } %>
+
+<% if (result && !result.error) { %>
+  <% if (result.created.length) { %>
+    <div class="alert alert-success">Created <%= result.created.length %> PO(s): <%= result.created.join(', ') %></div>
+  <% } %>
+  <% if (result.errors.length) { %>
+    <div class="card">
+      <h3>Skipped / Errors</h3>
+      <ul>
+        <% result.errors.forEach(e => { %><li class="muted"><%= e %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+<% } %>
+
+<div class="card" style="max-width:500px;">
+  <form method="POST" action="/pos/import" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Upload filled-in Excel file (.xlsx)</label>
+      <input type="file" name="file" accept=".xlsx,.xls" required>
+    </div>
+    <button type="submit" class="btn">Import POs</button>
+    <a href="/pos" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<%- include('../partials/foot') %>

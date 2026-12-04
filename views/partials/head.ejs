@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= typeof title !== 'undefined' ? title : 'Dashboard' %><%= business && business.company_name ? ' · ' + business.company_name : ' · PO & Bill Storage' %></title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('theme-init') %>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar">
+    <h1><span class="brand-mark">📋</span> <%= business && business.company_name ? business.company_name : 'PO & Bills' %></h1>
+    <div style="padding: 0 22px 16px;"><%- include('theme-toggle') %></div>
+    <nav>
+      <div class="nav-section-label">Workspace</div>
+      <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">📊&nbsp; Dashboard</a>
+      <a href="/pos" class="<%= currentPath.startsWith('/pos') ? 'active' : '' %>">🧾&nbsp; Purchase Orders</a>
+      <a href="/bills" class="<%= currentPath.startsWith('/bills') ? 'active' : '' %>">📁&nbsp; Bills</a>
+      <a href="/vendors" class="<%= currentPath.startsWith('/vendors') ? 'active' : '' %>">🏢&nbsp; Vendors</a>
+
+      <div class="nav-section-label">Bulk Import</div>
+      <a href="/pos/import" class="<%= currentPath === '/pos/import' ? 'active' : '' %>">📥&nbsp; Import POs (Excel)</a>
+      <a href="/bills/import" class="<%= currentPath === '/bills/import' ? 'active' : '' %>">📥&nbsp; Import Bills (Excel)</a>
+
+      <div class="nav-section-label">Setup</div>
+      <a href="/tally/settings" class="<%= currentPath.startsWith('/tally') ? 'active' : '' %>">🔗&nbsp; Tally Integration</a>
+      <a href="/settings" class="<%= currentPath.startsWith('/settings') ? 'active' : '' %>">⚙️&nbsp; Business Settings</a>
+      <a href="/email-settings" class="<%= currentPath.startsWith('/email-settings') ? 'active' : '' %>">✉️&nbsp; Email Settings</a>
+
+      <div class="nav-section-label">Export</div>
+      <a href="/export/pos.csv">⬇️&nbsp; Export POs (CSV)</a>
+      <a href="/export/bills.csv">⬇️&nbsp; Export Bills (CSV)</a>
+    </nav>
+    <% if (currentUser) { %>
+    <div class="sidebar-user">
+      <div class="sidebar-user-name">👤&nbsp; <%= currentUser.username %></div>
+      <div class="sidebar-user-links">
+        <a href="/account">Account</a>
+        <span>&middot;</span>
+        <form method="POST" action="/logout" style="display:inline;"><button type="submit" class="link-btn">Logout</button></form>
+      </div>
+    </div>
+    <% } %>
+    <div class="sidebar-footer">PO &amp; Bill Storage &middot; Tally-ready</div>
+  </div>
+  <div class="main">

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link not found</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('../partials/theme-init') %>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .consent-box { max-width: 480px; width:100%; text-align:center; }
+</style>
+</head>
+<body>
+  <%- include('../partials/theme-toggle', { standalone: true }) %>
+  <div class="consent-box">
+    <div class="card">
+      <h2 style="margin-top:0;">Link not found</h2>
+      <p>This consent link is invalid or has expired. Please contact the organization that sent it to you for a new link.</p>
+    </div>
+  </div>
+</body>
+</html>

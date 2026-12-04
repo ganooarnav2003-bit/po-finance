@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Not Found</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('../partials/theme-init') %>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .error-box { max-width: 460px; width:100%; text-align:center; }
+  .error-code { font-size: 64px; font-weight: 700; color: var(--accent, #3b6fe0); margin: 0; }
+</style>
+</head>
+<body>
+  <%- include('../partials/theme-toggle', { standalone: true }) %>
+  <div class="error-box">
+    <div class="card">
+      <p class="error-code">404</p>
+      <h2 style="margin-top:0;">Page not found</h2>
+      <p class="muted">The page you're looking for doesn't exist or may have been moved.</p>
+      <a href="/" class="btn">Go to Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'Vendors' }) %>
+
+<div class="page-header">
+  <h2>Vendors</h2>
+  <a href="/vendors/new" class="btn">+ New Vendor</a>
+</div>
+
+<table>
+  <thead><tr><th>Name</th><th>State</th><th>GSTIN</th><th>Phone</th><th>Payment Terms</th><th>Consent</th><th></th></tr></thead>
+  <tbody>
+    <% vendors.forEach(v => { const cs = v.consent_status || 'Not Requested'; %>
+      <tr>
+        <td><a href="/vendors/<%= v.id %>"><%= v.name %></a></td>
+        <td><%= v.state || '-' %></td>
+        <td><%= v.gstin || '-' %></td>
+        <td><%= v.phone || '-' %></td>
+        <td><%= v.payment_terms || '-' %></td>
+        <td><span class="badge <%= cs==='Consented' ? 'badge-Approved' : cs==='Declined' ? 'badge-Rejected' : cs==='Sent' ? 'badge-Pending' : 'badge-Draft' %>"><%= cs %></span></td>
+        <td><a href="/vendors/<%= v.id %>/edit" class="btn btn-sm btn-secondary">Edit</a></td>
+      </tr>
+    <% }) %>
+    <% if (vendors.length === 0) { %><tr><td colspan="7" class="muted">No vendors yet</td></tr><% } %>
+  </tbody>
+</table>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,149 @@
+<%- include('../partials/head', { title: 'New Bill' }) %>
+
+<div class="page-header"><h2>New Bill</h2></div>
+
+<div class="card" style="max-width: 600px;">
+  <form method="POST" action="/bills" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Vendor *</label>
+      <select name="vendor_id" required>
+        <option value="">Select vendor</option>
+        <% vendors.forEach(v => { %>
+          <option value="<%= v.id %>"><%= v.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Link to Purchase Order (optional)</label>
+      <select name="po_id" id="po_id">
+        <option value="">None</option>
+        <% pos.forEach(p => { %>
+          <option value="<%= p.id %>" <%= (preselectPo == p.id) ? 'selected' : '' %>><%= p.po_number %></option>
+        <% }) %>
+      </select>
+      <div class="muted">Selecting a PO auto-fills the amount and GST breakup below from it (you can still edit).</div>
+    </div>
+    <div class="form-group">
+      <label>Bill / Invoice Number</label>
+      <input type="text" name="bill_number">
+    </div>
+    <div class="form-group">
+      <label>Bill Date</label>
+      <input type="date" name="bill_date">
+    </div>
+    <div class="form-group">
+      <label>Amount (incl. tax) *</label>
+      <input type="number" step="0.01" name="amount" id="amount" required>
+    </div>
+
+    <h3>GST / VAT Breakup</h3>
+    <div class="grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="form-group">
+        <label>Taxable Amount</label>
+        <input type="number" step="0.01" name="taxable_amount" id="taxable_amount" value="0">
+      </div>
+      <div class="form-group"></div>
+      <div class="form-group">
+        <label>CGST</label>
+        <input type="number" step="0.01" name="cgst_amount" id="cgst_amount" value="0">
+      </div>
+      <div class="form-group">
+        <label>SGST</label>
+        <input type="number" step="0.01" name="sgst_amount" id="sgst_amount" value="0">
+      </div>
+      <div class="form-group">
+        <label>IGST</label>
+        <input type="number" step="0.01" name="igst_amount" id="igst_amount" value="0">
+      </div>
+      <div class="form-group">
+        <label>VAT</label>
+        <input type="number" step="0.01" name="vat_amount" id="vat_amount" value="0">
+      </div>
+    </div>
+
+    <h3>TDS</h3>
+    <div class="grid" style="grid-template-columns: 2fr 1fr;">
+      <div class="form-group">
+        <label>TDS Section</label>
+        <select name="tds_section" id="tds_section">
+          <option value="">None</option>
+          <% tdsSections.forEach(t => { %>
+            <option value="<%= t.code %>" data-rate="<%= t.typicalRate %>"><%= t.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>TDS Rate (%)</label>
+        <input type="number" step="0.01" name="tds_rate" id="tds_rate" value="0">
+      </div>
+    </div>
+    <p class="muted">TDS is calculated on the <strong>taxable amount</strong> (pre-tax value), not on the GST/VAT portion: <span id="tds-preview">₹0.00 TDS, net payable ₹0.00</span></p>
+
+    <div class="form-group">
+      <label>Due Date</label>
+      <input type="date" name="due_date">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <input type="text" name="category" placeholder="e.g. Utilities, Raw Materials">
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <input type="text" name="department">
+    </div>
+    <div class="form-group">
+      <label>Upload Bill (PDF or image)</label>
+      <input type="file" name="bill_file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea name="notes" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn">Save Bill</button>
+    <a href="/bills" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<script>
+// Auto-fill amount + GST breakup when a PO is linked
+document.getElementById('po_id').addEventListener('change', async (e) => {
+  const poId = e.target.value;
+  if (!poId) return;
+  try {
+    const res = await fetch(`/pos/${poId}/json`);
+    if (!res.ok) return;
+    const po = await res.json();
+    document.getElementById('amount').value = po.grand_total;
+    document.getElementById('taxable_amount').value = po.taxable_total;
+    document.getElementById('cgst_amount').value = po.cgst_total;
+    document.getElementById('sgst_amount').value = po.sgst_total;
+    document.getElementById('igst_amount').value = po.igst_total;
+    document.getElementById('vat_amount').value = po.vat_total;
+    updateTdsPreview();
+  } catch (err) { /* PO fetch failed, leave fields as-is */ }
+});
+
+// Pre-fill a typical TDS rate when a section is picked
+document.getElementById('tds_section').addEventListener('change', (e) => {
+  const opt = e.target.selectedOptions[0];
+  const rate = opt ? opt.dataset.rate : null;
+  if (rate !== null && rate !== undefined && rate !== '') {
+    document.getElementById('tds_rate').value = rate;
+  }
+  updateTdsPreview();
+});
+
+function updateTdsPreview() {
+  const taxable = parseFloat(document.getElementById('taxable_amount').value || 0);
+  const rate = parseFloat(document.getElementById('tds_rate').value || 0);
+  const amount = parseFloat(document.getElementById('amount').value || 0);
+  const tds = Math.round(taxable * (rate / 100) * 100) / 100;
+  const net = Math.round((amount - tds) * 100) / 100;
+  document.getElementById('tds-preview').textContent = `₹${tds.toFixed(2)} TDS, net payable ₹${net.toFixed(2)}`;
+}
+['taxable_amount', 'tds_rate', 'amount'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateTdsPreview);
+});
+</script>
+
+<%- include('../partials/foot') %>

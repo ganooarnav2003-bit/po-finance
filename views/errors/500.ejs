@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Something Went Wrong</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('../partials/theme-init') %>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .error-box { max-width: 520px; width:100%; text-align:center; }
+  .error-code { font-size: 64px; font-weight: 700; color: var(--danger, #d64545); margin: 0; }
+  .error-detail { text-align:left; background: var(--th-code-bg, #f5f7fb); border-radius:8px; padding:12px; font-size:12px; color: var(--th-code-color, #555); margin-top:16px; word-break:break-word; }
+</style>
+</head>
+<body>
+  <%- include('../partials/theme-toggle', { standalone: true }) %>
+  <div class="error-box">
+    <div class="card">
+      <p class="error-code">500</p>
+      <h2 style="margin-top:0;">Something went wrong</h2>
+      <p class="muted">An unexpected error occurred while processing your request. Nothing was permanently lost - please try again.</p>
+      <a href="/" class="btn">Go to Dashboard</a>
+      <% if (typeof message !== 'undefined' && message) { %>
+        <div class="error-detail"><%= message %></div>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

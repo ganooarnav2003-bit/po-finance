@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consent Request</title>
+<link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('../partials/theme-init') %>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .consent-box { max-width: 560px; width:100%; }
+</style>
+</head>
+<body>
+  <%- include('../partials/theme-toggle', { standalone: true }) %>
+  <div class="consent-box">
+    <div class="card">
+      <h2 style="margin-top:0;"><%= business.company_name || 'Consent Request' %></h2>
+      <% if (request.status !== 'Pending') { %>
+        <div class="alert <%= request.status === 'Consented' ? 'alert-success' : 'alert-error' %>">
+          You already responded to this request on <%= request.responded_at %> with: <strong><%= request.status %></strong>.
+        </div>
+      <% } else { %>
+        <p>Dear <%= vendor.name %>,</p>
+        <p><strong><%= business.company_name || 'We' %></strong> is requesting your consent to collect and process certain personal/business data associated with your vendor account.</p>
+        <div class="card" style="background:#f5f7fb; margin: 16px 0;">
+          <p style="margin:0; white-space: pre-wrap;"><%= request.purpose_text %></p>
+        </div>
+        <form method="POST" action="/consent/<%= request.token %>" style="display:flex; gap:12px; margin-top:20px;">
+          <button type="submit" name="decision" value="Consented" class="btn btn-success">I Consent</button>
+          <button type="submit" name="decision" value="Declined" class="btn btn-danger">I Decline</button>
+        </form>
+      <% } %>
+    </div>
+    <p class="muted" style="text-align:center;">This request was sent by <%= business.company_name || 'this organization' %> regarding data associated with your vendor account.</p>
+  </div>
+</body>
+</html>

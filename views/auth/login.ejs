@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in &middot; <%= typeof business !== 'undefined' && business.company_name ? business.company_name : 'PO & Bill Storage' %></title>
+<link rel="stylesheet" href="/public/css/style.css">
+<%- include('../partials/theme-init') %>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+  .auth-box { max-width: 400px; width:100%; }
+  .auth-box h2 { margin-top:0; }
+  .auth-box .btn { width:100%; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <%- include('../partials/theme-toggle', { standalone: true }) %>
+  <div class="auth-box">
+    <div class="card">
+      <h2><%= typeof business !== 'undefined' && business.company_name ? business.company_name : 'PO & Bill Storage' %></h2>
+      <p class="muted" style="margin-top:-8px;">Sign in to continue</p>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+      <form method="POST" action="/login">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="form-group"><label>Username</label><input type="text" name="username" required autofocus></div>
+        <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+        <button type="submit" class="btn">Sign In</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<%- include('../partials/head', { title: vendor ? 'Edit Vendor' : 'New Vendor' }) %>
+
+<div class="page-header"><h2><%= vendor ? 'Edit Vendor' : 'New Vendor' %></h2></div>
+
+<div class="card" style="max-width: 600px;">
+  <form method="POST" action="<%= vendor ? '/vendors/' + vendor.id : '/vendors' %>">
+    <div class="form-group">
+      <label>Vendor Name *</label>
+      <input type="text" name="name" required value="<%= vendor ? vendor.name : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Contact Person</label>
+      <input type="text" name="contact_person" value="<%= vendor ? vendor.contact_person || '' : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="text" name="phone" value="<%= vendor ? vendor.phone || '' : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" value="<%= vendor ? vendor.email || '' : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea name="address" rows="2"><%= vendor ? vendor.address || '' : '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label>State * <span class="muted">(used for CGST+SGST vs IGST)</span></label>
+      <select name="state" required>
+        <option value="">Select state</option>
+        <% states.forEach(s => { %>
+          <option value="<%= s %>" <%= (vendor && vendor.state === s) ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>GSTIN</label>
+      <input type="text" name="gstin" value="<%= vendor ? vendor.gstin || '' : '' %>" placeholder="e.g. 27AAAAA0000A1Z5">
+    </div>
+    <div class="form-group">
+      <label>GST Registration Type</label>
+      <select name="gst_registration_type">
+        <% ['Registered','Unregistered','Composition','SEZ','Overseas'].forEach(t => { %>
+          <option value="<%= t %>" <%= (vendor ? vendor.gst_registration_type : 'Registered') === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Payment Terms</label>
+      <input type="text" name="payment_terms" placeholder="e.g. Net 30" value="<%= vendor ? vendor.payment_terms || '' : '' %>">
+    </div>
+    <div class="form-group">
+      <label>Tally Ledger Name</label>
+      <input type="text" name="tally_ledger_name" placeholder="Exact ledger name as in Tally (if different from vendor name)" value="<%= vendor ? vendor.tally_ledger_name || '' : '' %>">
+      <div class="muted">Used when pushing POs for this vendor into Tally Prime. Leave blank to use the vendor name as-is.</div>
+    </div>
+
+    <h3>TDS Defaults</h3>
+    <p class="muted">Pre-fills when recording bills from this vendor. You can still override per bill.</p>
+    <div class="grid" style="grid-template-columns: 2fr 1fr;">
+      <div class="form-group">
+        <label>Default TDS Section</label>
+        <select name="default_tds_section">
+          <option value="">None</option>
+          <% tdsSections.forEach(t => { %>
+            <option value="<%= t.code %>" <%= (vendor && vendor.default_tds_section === t.code) ? 'selected' : '' %>><%= t.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Default TDS Rate (%)</label>
+        <input type="number" step="0.01" name="default_tds_rate" value="<%= vendor ? vendor.default_tds_rate || 0 : 0 %>">
+      </div>
+    </div>
+
+    <button type="submit" class="btn">Save Vendor</button>
+    <a href="/vendors" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<%- include('../partials/foot') %>

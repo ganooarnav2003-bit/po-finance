@@ -1,0 +1,49 @@
+<%- include('../partials/head', { title: 'Purchase Orders' }) %>
+
+<div class="page-header">
+  <h2>Purchase Orders</h2>
+  <div>
+    <a href="/pos/import" class="btn btn-secondary">Import from Excel</a>
+    <a href="/pos/new" class="btn">+ New PO</a>
+  </div>
+</div>
+
+<form class="filters" method="GET">
+  <input type="text" name="q" placeholder="Search PO # or vendor" value="<%= filters.q || '' %>">
+  <select name="vendor_id">
+    <option value="">All Vendors</option>
+    <% vendors.forEach(v => { %>
+      <option value="<%= v.id %>" <%= filters.vendor_id == v.id ? 'selected' : '' %>><%= v.name %></option>
+    <% }) %>
+  </select>
+  <select name="status">
+    <option value="">All Statuses</option>
+    <% ['Draft','Pending','Approved','Ordered','Received','Closed','Rejected'].forEach(s => { %>
+      <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+    <% }) %>
+  </select>
+  <input type="date" name="from" value="<%= filters.from || '' %>">
+  <input type="date" name="to" value="<%= filters.to || '' %>">
+  <button type="submit" class="btn btn-sm">Filter</button>
+  <a href="/pos" class="btn btn-sm btn-secondary">Clear</a>
+</form>
+
+<table>
+  <thead><tr><th>PO Number</th><th>Vendor</th><th>Date</th><th>Status</th><th>Total</th><th>Tally</th><th></th></tr></thead>
+  <tbody>
+    <% pos.forEach(po => { %>
+      <tr>
+        <td><a href="/pos/<%= po.id %>"><%= po.po_number %></a></td>
+        <td><%= po.vendor_name %></td>
+        <td><%= po.order_date %></td>
+        <td><span class="badge badge-<%= po.status.replace(' ','-') %>"><%= po.status %></span></td>
+        <td>₹<%= po.grand_total.toLocaleString('en-IN') %></td>
+        <td><%= po.tally_synced ? '✅' : '—' %></td>
+        <td><a href="/pos/<%= po.id %>/pdf" class="btn btn-sm btn-secondary">PDF</a></td>
+      </tr>
+    <% }) %>
+    <% if (pos.length === 0) { %><tr><td colspan="7" class="muted">No purchase orders yet</td></tr><% } %>
+  </tbody>
+</table>
+
+<%- include('../partials/foot') %>

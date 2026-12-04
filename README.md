@@ -103,6 +103,13 @@ Tally's integration works over its local XML/HTTP server, not a cloud API — so
 
 If Tally isn't reachable, the sync fails gracefully with a clear error message (e.g. connection refused) — it won't crash the app or corrupt data.
 
+## Deployment
+
+This app is a long-running Node/Express server with a local SQLite database file and local file storage for uploaded bill/invoice scans — it wants a host with **persistent disk and a persistent process**, not a serverless one.
+
+- **Recommended: Railway, Render, Fly.io, or any VPS.** Point it at this repo, set a start command of `node server.js`, and it runs exactly as built — no code changes needed. Data and uploads persist normally.
+- **Vercel (or other serverless hosts):** supported as a demo/preview only. A `vercel.json` is included, and the database/upload paths automatically redirect to `/tmp` when the `VERCEL` environment variable is set, so the app won't crash trying to write to a read-only filesystem. However, **`/tmp` is wiped on every cold start and isn't shared across instances** — so purchase orders, bills, vendors, settings, and the login account you create can all disappear without warning, sometimes between two requests seconds apart. Don't use this for anything you need to keep. If you want this working properly on Vercel, the database needs to move to a hosted service (e.g. Vercel Postgres or Neon) and uploads to object storage (e.g. Vercel Blob) — ask and this can be built out.
+
 ## Notes
 
 - Running this on a server away from Tally (e.g. a cloud VM) won't work for the Tally features, since Tally's server is LAN-only — keep this app on the same machine or local network as Tally for that piece. The PO/bill management features work regardless.

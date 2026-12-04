@@ -48,7 +48,9 @@ app.use('/', require('./routes/account'));
 
 // Scanned bills can contain sensitive vendor/financial data, so they're served
 // behind the login gate too, not as plain unauthenticated static files.
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// (uploadsDir below mirrors the /tmp redirect in routes/bills.js - see the note there.)
+const uploadsDir = process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadsDir));
 
 app.use('/', require('./routes/dashboard'));
 app.use('/vendors', require('./routes/vendors'));
@@ -67,6 +69,13 @@ app.use((err, req, res, next) => {
   res.status(500).render('errors/500', { message: err.message });
 });
 
-app.listen(PORT, () => {
-  console.log(`PO & Bill Storage app running at http://localhost:${PORT}`);
-});
+// Vercel (and similar serverless hosts) import this file for its exported app
+// and handle listening themselves; app.listen() would just be ignored there,
+// so it's skipped to avoid a pointless open port in that environment.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`PO & Bill Storage app running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

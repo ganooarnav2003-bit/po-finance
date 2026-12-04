@@ -2,7 +2,12 @@ const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'app.db');
+// On Vercel (and other read-only serverless filesystems) the deployment bundle
+// itself isn't writable, and only /tmp is - but /tmp is wiped on every cold
+// start and isn't shared across instances, so data entered there won't persist
+// reliably. This keeps the app from crashing in that environment; it does not
+// make it a durable production database there. See README's Deployment section.
+const dbPath = process.env.VERCEL ? '/tmp/app.db' : path.join(__dirname, 'app.db');
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');

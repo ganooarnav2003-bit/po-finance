@@ -11,7 +11,9 @@ const { createBill } = require('../utils/billCreate');
 
 const xlsxUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
-const uploadDir = path.join(__dirname, '..', 'uploads');
+// See db/db.js for why this redirects to /tmp on Vercel: the deployed bundle
+// itself is read-only there, and /tmp doesn't persist across cold starts.
+const uploadDir = process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
